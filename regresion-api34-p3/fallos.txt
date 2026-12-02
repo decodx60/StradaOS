@@ -1,0 +1,6 @@
+2026-12-02 20:44:46 · v2.43.0-prueba · Android 14 (API 34) · unknown Android SDK built for x86_64
+Link: conectado Celular de prueba (prueba)
+
+2026-12-02 20:47:54 · v2.43.0-prueba · Android 14 (API 34) · unknown Android SDK built for x86_64
+Link: fin de sesión java.io.EOFException
+
