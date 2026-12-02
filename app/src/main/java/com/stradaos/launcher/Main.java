@@ -4584,6 +4584,10 @@ public class Main extends Activity {
         if (Prem.cards()) { buildCards(); setGps(false, 0); return; }
         if (Prem.carb()) { buildCarbono(); setGps(false, 0); return; }
         if (Prem.faro()) { buildFaro(); setGps(false, 0); return; }
+        if (Prem.cyberpunk()) { buildCyberpunk(); setGps(false, 0); return; }
+        if (Prem.anime()) { buildAnime(); setGps(false, 0); return; }
+        if (Prem.nature()) { buildNature(); setGps(false, 0); return; }
+        if (Prem.darkamoled()) { buildDarkAmoled(); setGps(false, 0); return; }
         buildPremiumTop();
         buildAaCard();
         if (mapOnly) premiumDetached();
@@ -4642,6 +4646,55 @@ public class Main extends Activity {
             buildCobMusic(px, top, cobColW, hh);
             buildCobCar(vx, top, cobColW, hh);
         }
+    }
+
+    // ───────────────────────── tema «Cyberpunk» ─────────────────────────
+    // Reusa la distribución de Aurora (cabecera, reproductor, vehículo, clima, mapa a lo ancho y píldora abajo)
+    // pero con los colores neón y el fondo de Cyberpunk (Prem.glass/pill/soft ya los devuelven de Cyberpunk).
+
+    private void buildCyberpunk() {
+        premHeadViews.clear();
+        buildPremiumTop();
+        buildAaCard();
+        if (mapOnly) premiumDetached();
+        else buildPremiumHeader();
+        if (!noDock) buildPremiumDock();
+    }
+
+    // ───────────────────────── tema «Anime» ─────────────────────────
+    // Reusa la distribución de Aurora con los colores rosa neón, azul eléctrico y púrpura de Anime.
+
+    private void buildAnime() {
+        premHeadViews.clear();
+        buildPremiumTop();
+        buildAaCard();
+        if (mapOnly) premiumDetached();
+        else buildPremiumHeader();
+        if (!noDock) buildPremiumDock();
+    }
+
+    // ───────────────────────── tema «Naturaleza» ─────────────────────────
+    // Reusa la distribución de Aurora con los colores verde bosque, tierra y cielo de Naturaleza.
+
+    private void buildNature() {
+        premHeadViews.clear();
+        buildPremiumTop();
+        buildAaCard();
+        if (mapOnly) premiumDetached();
+        else buildPremiumHeader();
+        if (!noDock) buildPremiumDock();
+    }
+
+    // ───────────────────────── tema «Dark AMOLED» ─────────────────────────
+    // Reusa la distribución de Aurora con el fondo negro absoluto y los detalles en blanco/gris de Dark AMOLED.
+
+    private void buildDarkAmoled() {
+        premHeadViews.clear();
+        buildPremiumTop();
+        buildAaCard();
+        if (mapOnly) premiumDetached();
+        else buildPremiumHeader();
+        if (!noDock) buildPremiumDock();
     }
 
     /** Temperatura sobre el mapa: ícono, grados en grande, estado y máxima/mínima. */
@@ -8108,6 +8161,10 @@ public class Main extends Activity {
 
     private View premiumThumb(String id, boolean portrait, boolean light, boolean sel) {
         if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Cyberpunk.ID.equals(id)) { Cyberpunk.Thumb t = new Cyberpunk.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Anime.ID.equals(id)) { Anime.Thumb t = new Anime.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Nature.ID.equals(id)) { Nature.Thumb t = new Nature.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (DarkAmoled.ID.equals(id)) { DarkAmoled.Thumb t = new DarkAmoled.Thumb(this, s, portrait, light); t.selected = sel; return t; }
         if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, light); t.selected = sel; return t; }
         if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, light); t.selected = sel; return t; }
         if (Cards.ID.equals(id)) { Cards.Thumb t = new Cards.Thumb(this, s, portrait, light); t.selected = sel; return t; }
@@ -11770,16 +11827,16 @@ public class Main extends Activity {
     private String themeOff(String opt) {
         String id = themeId();
         if (id == null) return null;
-        boolean au = Aurora.ID.equals(id), cob = Cobalto.ID.equals(id), fa = Faro.ID.equals(id), cb = Carbono.ID.equals(id),
+        boolean au = Aurora.ID.equals(id), cob = Cobalto.ID.equals(id), cy = Cyberpunk.ID.equals(id), an = Anime.ID.equals(id), nt = Nature.ID.equals(id), da = DarkAmoled.ID.equals(id), fa = Faro.ID.equals(id), cb = Carbono.ID.equals(id),
             cd = Cards.ID.equals(id), ck = Cockpit.ID.equals(id);
         String r = null;
-        if ("player_side".equals(opt)) r = cb ? "Con {} el reproductor va sobre el mapa" : au || cob || fa ? "Con {} las tarjetas tienen un lugar fijo" : null;
-        else if ("show_player".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : null;
-        else if ("show_car".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : fa || cb ? "{} siempre muestra tu vehículo" : "{} no tiene tarjeta del vehículo";
+        if ("player_side".equals(opt)) r = cb ? "Con {} el reproductor va sobre el mapa" : au || cob || cy || an || nt || da || fa ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_player".equals(opt)) r = au || cob || cy || an || nt || da ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_car".equals(opt)) r = au || cob || cy || an || nt || da ? "Con {} las tarjetas tienen un lugar fijo" : fa || cb ? "{} siempre muestra tu vehículo" : "{} no tiene tarjeta del vehículo";
         else if ("speedo".equals(opt)) r = cb || cd || ck ? "{} tiene su propio velocímetro" : null;
         else if ("map_gauge".equals(opt)) r = "{} tiene su propio velocímetro";
         else if ("nav_btn".equals(opt)) r = fa || cb || cd || ck ? "Con {} se navega con «Ir a…» del mapa" : null;
-        else if ("dock_labels".equals(opt)) r = au || cob || fa || cb ? "La barra de {} no tiene espacio para los nombres" : null;
+        else if ("dock_labels".equals(opt)) r = au || cob || cy || an || nt || da || fa || cb ? "La barra de {} no tiene espacio para los nombres" : null;
         else if ("oil_home".equals(opt)) r = fa || cb || cd || ck ? "{} tiene su propia tarjeta de mantenimientos" : null;
         return r == null ? null : r.replace("{}", Prem.name(id));
     }

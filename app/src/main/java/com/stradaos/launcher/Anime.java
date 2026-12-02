@@ -1,0 +1,339 @@
+package com.stradaos.launcher;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.view.View;
+
+/**
+ * Tema «Anime»: fondo nocturno con resplandores de energía (rosa neón, azul eléctrico y púrpura), líneas de
+ * velocidad que cruzan la pantalla y tarjetas translúcidas con borde rosa. Estética de anime de acción con mucho
+ * color y contraste.
+ *
+ * Todo se dibuja en código y una sola vez. Reusa la barra de arriba, «Solo mapa», las transiciones y la barra de
+ * apps de Aurora.
+ */
+final class Anime {
+    private Anime() { }
+
+    static final String ID = "anime";
+
+    // Colores de energía anime.
+    static final int PINK = 0xFFFF40FF, BLUE = 0xFF00C0FF, PURPLE = 0xFF9D00FF, YELLOW = 0xFFFFFF40;
+
+    // ── colores (oscuro / claro) ──
+    static int base(boolean light) { return light ? 0xFF1A1025 : 0xFF0A0412; }
+    static int glass(boolean light) { return light ? 0x30FFFFFF : 0x1AFFFFFF; }
+    static int glassEdge(boolean light) { return light ? PINK : PINK; }
+    static int pill(boolean light) { return light ? 0xE01A1025 : 0xE00A0412; }
+    static int pillEdge(boolean light) { return light ? PINK : PINK; }
+    static int pillIcon(boolean light) { return light ? PINK : PINK; }
+    static int soft(boolean light) { return light ? 0x40FF40FF : 0x40FF40FF; }
+    /** Opacidad de las teselas del mapa. */
+    static float mapAlpha(boolean light) { return light ? 0.70f : 0.68f; }
+
+    private static Bitmap cache;
+    private static String cacheKey;
+
+    /** Fondo para una pantalla de w×h px. Se guarda: al volver a armar el inicio no se repinta. */
+    static Bitmap background(int w, int h, boolean light, int accent) {
+        int bw = Math.max(64, w / 2), bh = Math.max(64, h / 2);
+        String key = bw + "x" + bh + ":" + light + ":" + accent;
+        if (cache != null && !cache.isRecycled() && key.equals(cacheKey)) return cache;
+        Bitmap b;
+        try {
+            b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        } catch (Throwable e) {
+            b = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            b.eraseColor(base(light));
+            return b;
+        }
+        Canvas c = new Canvas(b);
+        paint(c, bw, bh, light, accent);
+        speedLines(b, light);
+        cache = b;
+        cacheKey = key;
+        return b;
+    }
+
+    static int a(int color, float alpha) {
+        return (color & 0x00FFFFFF) | (Math.max(0, Math.min(255, (int) (alpha * 255))) << 24);
+    }
+
+    /** Fondo: base oscura, resplandor rosa arriba a la derecha, azul abajo a la izquierda y púrpura centrado,
+     *  más una franja de energía que cruza la pantalla. */
+    static void paint(Canvas c, float w, float h, boolean light, int accent) {
+        c.drawColor(base(light));
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+        boolean tall = h > w * 1.05f;
+        float big = Math.max(w, h);
+        // resplandor rosa arriba a la derecha
+        glow(c, p, w * 0.82f, -h * 0.10f, big * (tall ? 0.55f : 0.50f), PINK, light ? 0.24f : 0.34f);
+        // resplandor azul abajo a la izquierda
+        glow(c, p, -w * 0.12f, h * 1.08f, big * (tall ? 0.55f : 0.50f), BLUE, light ? 0.18f : 0.28f);
+        // resplandor púrpura centrado abajo
+        glow(c, p, w * 0.5f, h * 1.02f, big * 0.45f, PURPLE, light ? 0.14f : 0.22f);
+        // franja de energía diagonal (de abajo a la izquierda hasta arriba a la derecha)
+        float diag = (float) Math.hypot(w, h), nx = h / diag, ny = w / diag;
+        float cx = w * 0.5f, cy = h * 0.5f, bw2 = diag * (light ? 0.16f : 0.20f);
+        p.setShader(new LinearGradient(cx - nx * bw2, cy - ny * bw2, cx + nx * bw2, cy + ny * bw2,
+            new int[]{0, a(PINK, light ? 0.18f : 0.28f), a(PURPLE, light ? 0.12f : 0.20f),
+                a(PINK, light ? 0.18f : 0.28f), 0},
+            new float[]{0f, 0.28f, 0.5f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, p);
+        p.setShader(null);
+    }
+
+    private static void glow(Canvas c, Paint p, float x, float y, float r, int color, float alpha) {
+        p.setShader(new RadialGradient(x, y, r, new int[]{a(color, alpha), a(color, alpha * 0.4f), 0},
+            new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, c.getWidth(), c.getHeight(), p);
+    }
+
+    /** Líneas de velocidad: rayas finas y espaciadas que dan sensación de movimiento (más marcadas en oscuro). */
+    static void speedLines(Bitmap b, boolean light) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w];
+        int line = light ? a(PINK, 0.05f) : a(PINK, 0.10f);
+        int step = Math.max(28, w / 32);
+        for (int y = 0; y < h; y++) {
+            b.getPixels(px, 0, w, 0, y, w, 1);
+            boolean hline = (y % step) == 0;
+            for (int x = 0; x < w; x++) {
+                boolean vline = (x % step) == 0;
+                if (hline || vline) {
+                    int c = px[x];
+                    int g = ((line >>> 24) & 255);
+                    int r = ((c >>> 16) & 255) - ((255 - (((line >>> 16) & 255))) * g / 255);
+                    int gg = ((c >>> 8) & 255) - ((255 - (((line >>> 8) & 255))) * g / 255);
+                    int bb = (c & 255) - ((255 - ((line & 255))) * g / 255);
+                    px[x] = 0xFF000000 | (clamp(r) << 16) | (clamp(gg) << 8) | clamp(bb);
+                }
+            }
+            b.setPixels(px, 0, w, 0, y, w, 1);
+        }
+    }
+
+    private static int clamp(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+
+    /** Botón «Solo mapa»: cuatro esquinas hacia afuera / hacia adentro. */
+    static final class Corners extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        boolean inward;
+
+        Corners(Context c, int color, float stroke) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setColor(color);
+            p.setStrokeWidth(stroke);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), m = Math.min(w, h);
+            float l = (w - m * 0.5f) / 2, t = (h - m * 0.5f) / 2, r = l + m * 0.5f, b = t + m * 0.5f, k = m * 0.17f;
+            path.reset();
+            if (!inward) {
+                corner(l, t + k, l, t, l + k, t); corner(r - k, t, r, t, r, t + k);
+                corner(r, b - k, r, b, r - k, b); corner(l + k, b, l, b, l, b - k);
+            } else {
+                float cx = (l + r) / 2, cy = (t + b) / 2, g = m * 0.06f;
+                corner(cx - g - k, cy - g, cx - g, cy - g, cx - g, cy - g - k);
+                corner(cx + g, cy - g - k, cx + g, cy - g, cx + g + k, cy - g);
+                corner(cx + g + k, cy + g, cx + g, cy + g, cx + g, cy + g + k);
+                corner(cx - g, cy + g + k, cx - g, cy + g, cx - g - k, cy + g);
+            }
+            c.drawPath(path, p);
+        }
+
+        private void corner(float x0, float y0, float x1, float y1, float x2, float y2) {
+            path.moveTo(x0, y0); path.lineTo(x1, y1); path.lineTo(x2, y2);
+        }
+    }
+
+    /**
+     * Miniatura del tema para la galería, en horizontal o vertical y en su versión clara u oscura.
+     */
+    static final class Thumb extends View {
+        final boolean portrait, light;
+        boolean selected;
+        private final float s;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final Path path = new Path();
+        private Bitmap bg;
+
+        Thumb(Context c, float s, boolean portrait, boolean light) {
+            super(c);
+            this.s = s;
+            this.portrait = portrait;
+            this.light = light;
+        }
+
+        @Override protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec);
+            setMeasuredDimension(w, (int) (w * (portrait ? 1.42f : 0.586f)));
+        }
+
+        private void rr(Canvas c, float l, float t, float rt, float b, float rad, int color) {
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(null);
+            p.setColor(color);
+            r.set(l, t, rt, b);
+            c.drawRoundRect(r, rad, rad, p);
+        }
+
+        private void glassCard(Canvas c, float l, float t, float rt, float b, float rad) {
+            rr(c, l, t, rt, b, rad, glass(light));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, s * 0.8f));
+            p.setColor(glassEdge(light));
+            r.set(l, t, rt, b);
+            c.drawRoundRect(r, rad, rad, p);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float u = portrait ? w : h, rad = u * 0.06f;
+            if (bg == null || bg.getWidth() != w || bg.getHeight() != h) {
+                try {
+                    bg = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    paint(new Canvas(bg), w, h, light, Main.RED);
+                    speedLines(bg, light);
+                } catch (Throwable e) { bg = null; }
+            }
+            r.set(0, 0, w, h);
+            if (bg != null) {
+                p.setStyle(Paint.Style.FILL);
+                p.setShader(new android.graphics.BitmapShader(bg, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                c.drawRoundRect(r, rad, rad, p);
+                p.setShader(null);
+            } else rr(c, 0, 0, w, h, rad, base(light));
+            int text = light ? 0xFFF2F3F5 : 0xFFF2F3F5, muted = light ? 0xFF9A93A8 : 0xFFC0A0FF;
+            float pad = w * (portrait ? 0.035f : 0.022f), gap = u * 0.02f, cw = w - 2 * pad, crad = u * 0.04f;
+            float hy = h * (portrait ? 0.022f : 0.035f), hh = u * 0.035f;
+            rr(c, pad, hy, pad + w * (portrait ? 0.24f : 0.14f), hy + hh, hh / 2, a(muted, 0.85f));
+            p.setColor(a(text, 0.35f));
+            c.drawCircle(w - pad - hh * 0.6f, hy + hh / 2, hh * 0.75f, p);
+            c.drawCircle(w - pad - hh * 2.4f, hy + hh / 2, hh * 0.75f, p);
+            float top = hy + hh + gap * 1.6f;
+            float pillH = portrait ? w * 0.09f : h * 0.11f, pillY = h - pad - pillH;
+            float mapY, mapB = pillY - gap;
+            if (!portrait) {
+                float hhd = h * 0.25f, wW = cw * 0.184f;
+                float wx = pad + cw - 3 * wW - 2 * gap;
+                clock(c, pad + cw * 0.02f, top, wx - gap - pad, hhd, text);
+                for (int i = 0; i < 3; i++) widget(c, wx + i * (wW + gap), top, wW, hhd, crad, i, text, muted);
+                mapY = top + hhd + gap;
+            } else {
+                float clockH = h * 0.075f;
+                clock(c, pad + cw * 0.03f, top, cw * 0.6f, clockH, text);
+                float wy = top + clockH + gap, wh = h * 0.135f, wW = (cw - 2 * gap) / 3;
+                for (int i = 0; i < 3; i++) widget(c, pad + i * (wW + gap), wy, wW, wh, crad, i, text, muted);
+                mapY = wy + wh + gap;
+            }
+            map(c, pad, mapY, pad + cw, mapB, crad, u);
+            // barra tipo píldora con íconos neón rosa
+            float pw = cw * (portrait ? 0.78f : 0.52f), px = (w - pw) / 2;
+            rr(c, px, pillY, px + pw, pillY + pillH, pillH / 2, pill(light));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, s * 0.8f));
+            p.setColor(pillEdge(light));
+            r.set(px, pillY, px + pw, pillY + pillH);
+            c.drawRoundRect(r, pillH / 2, pillH / 2, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(a(pillIcon(light), 0.95f));
+            for (int i = 0; i < 7; i++) {
+                float ix = px + pw * (i + 0.5f) / 7f;
+                c.drawCircle(ix, pillY + pillH / 2, pillH * 0.16f, p);
+            }
+            if (selected) {
+                p.setShader(null);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2.5f * s);
+                p.setColor(PINK);
+                r.set(1.25f * s, 1.25f * s, w - 1.25f * s, h - 1.25f * s);
+                c.drawRoundRect(r, rad, rad, p);
+            }
+        }
+
+        private void clock(Canvas c, float x, float y, float w, float hh, int text) {
+            float th = Math.min(hh * 0.30f, w * 0.16f), ty = y + hh * 0.5f - th * 0.8f;
+            rr(c, x, ty, x + w * 0.62f, ty + th, th * 0.3f, a(text, 0.92f));
+            rr(c, x, ty + th * 1.35f, x + w * 0.45f, ty + th * 1.75f, th * 0.2f, a(PINK, 0.9f));
+        }
+
+        /** 0 música, 1 vehículo, 2 clima. */
+        private void widget(Canvas c, float x, float y, float w, float hh, float rad, int kind, int text, int muted) {
+            glassCard(c, x, y, x + w, y + hh, rad);
+            float m = w * 0.1f;
+            rr(c, x + m, y + m, x + m + w * 0.32f, y + m + hh * 0.06f, hh * 0.03f, a(muted, 0.8f));
+            if (kind == 0) {
+                float as = Math.min(w * 0.36f, hh * 0.38f);
+                p.setShader(null);
+                rr(c, x + m, y + hh * 0.25f, x + m + as, y + hh * 0.25f + as, as * 0.18f, a(PINK, 0.85f));
+                rr(c, x + m * 1.6f + as, y + hh * 0.30f, x + w - m, y + hh * 0.30f + hh * 0.07f, hh * 0.035f, a(text, 0.85f));
+                rr(c, x + m * 1.6f + as, y + hh * 0.43f, x + w - m * 2, y + hh * 0.43f + hh * 0.05f, hh * 0.025f, a(muted, 0.8f));
+                float cy = y + hh * 0.80f;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(a(text, 0.7f));
+                c.drawCircle(x + w * 0.28f, cy, hh * 0.045f, p);
+                c.drawCircle(x + w * 0.72f, cy, hh * 0.045f, p);
+                p.setColor(PINK);
+                c.drawCircle(x + w * 0.5f, cy, hh * 0.08f, p);
+            } else if (kind == 1) {
+                rr(c, x + m, y + hh * 0.30f, x + w * 0.55f, y + hh * 0.30f + hh * 0.2f, hh * 0.04f, a(text, 0.9f));
+                rr(c, x + m, y + hh * 0.68f, x + w - m, y + hh * 0.86f, hh * 0.06f, soft(light));
+                rr(c, x + m * 1.4f, y + hh * 0.80f, x + w * 0.6f, y + hh * 0.83f, hh * 0.015f, PINK);
+            } else {
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(a(text, 0.75f));
+                c.drawCircle(x + w * 0.5f, y + hh * 0.42f, Math.min(w, hh) * 0.13f, p);
+                rr(c, x + w * 0.3f, y + hh * 0.66f, x + w * 0.7f, y + hh * 0.66f + hh * 0.08f, hh * 0.04f, a(text, 0.9f));
+                rr(c, x + w * 0.25f, y + hh * 0.80f, x + w * 0.75f, y + hh * 0.80f + hh * 0.05f, hh * 0.025f, a(muted, 0.8f));
+            }
+        }
+
+        private void map(Canvas c, float l, float t, float rt, float b, float crad, float u) {
+            // Mapa: fondo oscuro con caminos rosa y flecha de navegación rosa.
+            int mapBg = light ? 0xD61A1025 : 0xDB0A0412, road = light ? PINK : PINK;
+            rr(c, l, t, rt, b, crad, mapBg);
+            float mw = rt - l, mh = b - t;
+            c.save();
+            c.clipRect(l, t, rt, b);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.5f, u * 0.016f));
+            p.setColor(road);
+            for (int i = 1; i < 4; i++) c.drawLine(l, t + mh * i / 4f, rt, t + mh * i / 4f - mh * 0.15f, p);
+            for (int i = 1; i < 6; i++) c.drawLine(l + mw * i / 6f, t, l + mw * i / 6f + mw * 0.05f, b, p);
+            // flecha de navegación en rosa neón
+            p.setColor(PINK);
+            p.setStrokeWidth(Math.max(2f, u * 0.026f));
+            c.drawLine(l + mw * 0.25f, b, l + mw * 0.7f, t, p);
+            c.restore();
+            float ax = l + mw * 0.47f, ay = t + mh * 0.55f, as = u * 0.04f;
+            path.reset();
+            path.moveTo(ax, ay - as);
+            path.lineTo(ax + as * 0.75f, ay + as);
+            path.lineTo(ax, ay + as * 0.45f);
+            path.lineTo(ax - as * 0.75f, ay + as);
+            path.close();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(PINK);
+            c.drawPath(path, p);
+            p.setColor(light ? 0xE6FFFFFF : 0xE00A0412);
+            float m = u * 0.03f, br = u * 0.035f;
+            c.drawCircle(rt - m - br, b - m - br, br, p);
+        }
+    }
+}
