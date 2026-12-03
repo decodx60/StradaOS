@@ -8132,8 +8132,7 @@ public class Main extends Activity {
 
     /** Temas premium (2.42): en cuadrícula, 2 por fila (3 con la vista vertical, que es alta), una miniatura por tema. */
     private void premiumGallery(LinearLayout body, boolean portrait) {
-        TextView note = tv(Prem.bundle() ? "Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis."
-            : "Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.", 12, MUTED, false);
+        TextView note = tv("Todos los temas son gratis: Aurora, Cobalto, Cyberpunk, Anime, Naturaleza, Dark AMOLED, Faro, Carbono, Premium Cards y Sport Cockpit. Todas las funciones de StradaOS siguen siendo gratis.", 12, MUTED, false);
         multiLine(note);
         note.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (10 * s));
         body.addView(note);
