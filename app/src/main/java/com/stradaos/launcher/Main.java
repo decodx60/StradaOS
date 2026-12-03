@@ -3073,7 +3073,9 @@ public class Main extends Activity {
         card.addView(liveMap, new FrameLayout.LayoutParams(-1, -1));
         // Aurora: esquinas redondas de verdad sobre el fondo y el mapa un poco translúcido
         if (premium && premBg != null) liveMap.setBackdrop(premBg, premBgHolder, Prem.mapAlpha(MAP_LIGHT));
-        if (premium && Prem.faroFam()) { liveMap.setAttribution(14 * s, (Prem.cards() ? 82 : 70) * s); liveMap.setTone(Faro.mapTone(MAP_LIGHT)); }
+        if (premium && Prem.faroFam()) { liveMap.setAttribution(14 * s, (Prem.cards() ? 82 : 70) * s); }
+        android.graphics.ColorMatrixColorFilter tone = Prem.mapTone(MAP_LIGHT);
+        if (tone != null) liveMap.setTone(tone);
         // Cobalto: el mapa se difumina hasta donde empieza el reproductor (abajo, hacia las tarjetas, en vertical)
         if (premium && Prem.cob() && !mapOnly && premBg != null) liveMap.setFade(vertical ? 2 : 1, (vertical ? 150 : Math.max(260, mapW * 0.5f)) * s);
         liveMap.setVisibility(premium && Prem.faroFam() ? View.VISIBLE : View.INVISIBLE);

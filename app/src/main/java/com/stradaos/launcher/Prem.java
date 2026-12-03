@@ -2,6 +2,8 @@ package com.stradaos.launcher;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 
 /**
  * Temas premium (2.24): el tema en uso y sus colores. Main pide aquí los colores y el fondo, así Aurora y Cobalto
@@ -71,6 +73,25 @@ final class Prem {
     static int pillIcon(boolean l) { return faroFam() ? Faro.pillIcon(l) : cob() ? Cobalto.pillIcon(l) : cyberpunk() ? Cyberpunk.pillIcon(l) : anime() ? Anime.pillIcon(l) : nature() ? Nature.pillIcon(l) : darkamoled() ? DarkAmoled.pillIcon(l) : Aurora.pillIcon(l); }
     static int soft(boolean l) { return faroFam() ? Faro.soft(l) : cob() ? Cobalto.soft(l) : cyberpunk() ? Cyberpunk.soft(l) : anime() ? Anime.soft(l) : nature() ? Nature.soft(l) : darkamoled() ? DarkAmoled.soft(l) : Aurora.soft(l); }
     static float mapAlpha(boolean l) { return faroFam() ? Faro.mapAlpha(l) : cob() ? Cobalto.mapAlpha(l) : cyberpunk() ? Cyberpunk.mapAlpha(l) : anime() ? Anime.mapAlpha(l) : nature() ? Nature.mapAlpha(l) : darkamoled() ? DarkAmoled.mapAlpha(l) : Aurora.mapAlpha(l); }
+
+    /** Color de acento para la flecha y la ruta del mapa: el tono del tema activo, o 0 si no hay tema premium (se usa el acento del usuario). */
+    static int navAccent(boolean l) {
+        if (cyberpunk()) return Cyberpunk.NEON_YELLOW;
+        if (anime()) return Anime.PINK;
+        if (nature()) return Nature.GREEN;
+        if (darkamoled()) return DarkAmoled.WHITE;
+        return 0;
+    }
+
+    /** Filtro de color de las teselas del mapa según el tema en uso; null si el tema no lo usa (Cobalto usa difuminado en su lugar). */
+    static android.graphics.ColorMatrixColorFilter mapTone(boolean l) {
+        if (faroFam()) return Faro.mapTone(l);
+        if (cyberpunk()) return Cyberpunk.mapTone(l);
+        if (anime()) return Anime.mapTone(l);
+        if (nature()) return Nature.mapTone(l);
+        if (darkamoled()) return DarkAmoled.mapTone(l);
+        return null;
+    }
 
     private static Bitmap cache;
     private static String cacheKey;

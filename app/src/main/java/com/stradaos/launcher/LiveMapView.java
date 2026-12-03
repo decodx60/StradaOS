@@ -1419,8 +1419,14 @@ public class LiveMapView extends View {
         c.restore();
     }
 
+    /** Color de acento del mapa para la flecha y la ruta: el tono del tema premium activo, o el acento del usuario. */
+    private int navColor() {
+        int a = Prem.navAccent(Main.MAP_LIGHT);
+        return a != 0 ? a : Main.RED;
+    }
+
     private void drawMarker(Canvas c, float x, float y, boolean rotated) {
-        halo.setColor((Main.RED & 0x00FFFFFF) | 0x40000000);
+        halo.setColor((navColor() & 0x00FFFFFF) | 0x40000000);
         c.drawCircle(x, y, 22 * s, halo);
         c.save();
         c.rotate(rotated || Float.isNaN(dBr) ? 0 : dBr, x, y);
@@ -1431,7 +1437,7 @@ public class LiveMapView extends View {
         tri.lineTo(x - 10 * s, y + 11 * s);
         tri.close();
         arrow.setStyle(Paint.Style.FILL);
-        arrow.setColor(Main.RED);
+        arrow.setColor(navColor());
         c.drawPath(tri, arrow);
         arrow.setStyle(Paint.Style.STROKE);
         arrow.setStrokeWidth(2 * s);
@@ -1455,7 +1461,7 @@ public class LiveMapView extends View {
         rf.set(x - r, cy - r, x + r, cy + r);
         pinPath.arcTo(rf, 90 - a, -(360 - 2 * a), false);
         pinPath.close();
-        pinPaint.setColor(Main.RED);
+        pinPaint.setColor(navColor());
         c.drawPath(pinPath, pinPaint);
         pinPaint.setStyle(Paint.Style.STROKE);
         pinPaint.setStrokeWidth(2.5f * s);
@@ -1546,7 +1552,7 @@ public class LiveMapView extends View {
             }
         }
         routeOut.setColor(Main.MAP_LIGHT ? 0x66000000 : 0xCC0D0E11);
-        routeIn.setColor(Main.RED);
+        routeIn.setColor(navColor());
         c.drawPath(routePath, routeOut);
         c.drawPath(routePath, routeIn);
 
@@ -1598,7 +1604,7 @@ public class LiveMapView extends View {
         destPin.setStyle(Paint.Style.FILL);
         destPin.setColor(0xFFFFFFFF);
         c.drawCircle(dxS, dyS, 10 * s, destPin);
-        destPin.setColor(Main.RED);
+        destPin.setColor(navColor());
         c.drawCircle(dxS, dyS, 6.5f * s, destPin);
     }
 

@@ -3,6 +3,8 @@ package com.stradaos.launcher;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -36,6 +38,25 @@ final class Nature {
     static int soft(boolean light) { return light ? 0x384CAF50 : 0x384CAF50; }
     /** Opacidad de las teselas del mapa. */
     static float mapAlpha(boolean light) { return light ? 0.72f : 0.70f; }
+
+    /** Filtro de color del mapa: teselas oscuras con tinte verde bosque. */
+    static android.graphics.ColorMatrixColorFilter mapTone(boolean light) {
+        android.graphics.ColorMatrix m = new android.graphics.ColorMatrix();
+        m.setSaturation(0.12f);
+        android.graphics.ColorMatrix tint = new android.graphics.ColorMatrix(new float[]{
+            0.78f, 0,     0,     0, 0,
+            0,     1.12f, 0,     0, 0,
+            0,     0,     0.6f,  0, 0,
+            0,     0,     0,     1, 0});
+        m.postConcat(tint);
+        android.graphics.ColorMatrix dark = new android.graphics.ColorMatrix(new float[]{
+            0.62f, 0,     0,     0, 0,
+            0,     0.62f, 0,     0, 0,
+            0,     0,     0.62f, 0, 0,
+            0,     0,     0,     1, 0});
+        m.postConcat(dark);
+        return new android.graphics.ColorMatrixColorFilter(m);
+    }
 
     private static Bitmap cache;
     private static String cacheKey;

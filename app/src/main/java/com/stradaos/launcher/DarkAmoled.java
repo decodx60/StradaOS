@@ -3,6 +3,8 @@ package com.stradaos.launcher;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -36,6 +38,19 @@ final class DarkAmoled {
     static int soft(boolean light) { return light ? 0x2AFFFFFF : 0x2AFFFFFF; }
     /** Opacidad de las teselas del mapa: muy discreta sobre el negro. */
     static float mapAlpha(boolean light) { return light ? 0.66f : 0.64f; }
+
+    /** Filtro de color del mapa: teselas muy oscuras y desaturadas, casi grises sobre el negro absoluto. */
+    static android.graphics.ColorMatrixColorFilter mapTone(boolean light) {
+        android.graphics.ColorMatrix m = new android.graphics.ColorMatrix();
+        m.setSaturation(0.06f);
+        android.graphics.ColorMatrix dark = new android.graphics.ColorMatrix(new float[]{
+            0.5f, 0,     0,     0, 0,
+            0,     0.5f, 0,     0, 0,
+            0,     0,     0.5f, 0, 0,
+            0,     0,     0,     1, 0});
+        m.postConcat(dark);
+        return new android.graphics.ColorMatrixColorFilter(m);
+    }
 
     private static Bitmap cache;
     private static String cacheKey;
