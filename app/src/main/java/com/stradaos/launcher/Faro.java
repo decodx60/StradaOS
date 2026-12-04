@@ -40,8 +40,8 @@ final class Faro {
     static final String ID = "faro";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return Prem.carb() ? Carbono.base(l) : Prem.cards() ? Cards.base(l) : Prem.cockpit() ? Cockpit.base(l) : l ? 0xFFECEEF1 : 0xFF0B0C0F; }
-    private static int base0(boolean l) { return l ? 0xFFECEEF1 : 0xFF0B0C0F; }
+    static int base(boolean l) { return Prem.carb() ? Carbono.base(l) : Prem.cards() ? Cards.base(l) : Prem.cockpit() ? Cockpit.base(l) : l ? 0xFFECEEF1 : 0xFF000000; }
+    private static int base0(boolean l) { return l ? 0xFFECEEF1 : 0xFF000000; }
     static int glass(boolean l) { return Prem.carb() ? Carbono.glass(l) : Prem.cards() ? Cards.glass(l) : Prem.cockpit() ? Cockpit.glass(l) : l ? 0xCCFFFFFF : 0x9E1A1C21; }
     private static int glass0(boolean l) { return l ? 0xCCFFFFFF : 0x9E1A1C21; }
     static int glassEdge(boolean l) { return Prem.carb() ? Carbono.glassEdge(l) : Prem.cards() ? Cards.glassEdge(l) : Prem.cockpit() ? Cockpit.glassEdge(l) : l ? 0xE6FFFFFF : 0x17FFFFFF; }

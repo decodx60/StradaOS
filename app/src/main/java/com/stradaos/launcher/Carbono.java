@@ -35,7 +35,7 @@ final class Carbono {
     static final String ID = "carbono";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF121316; }
+    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF000000; }
     static int glass(boolean l) { return l ? 0xF7FFFFFF : 0xEB1C1D21; }
     static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x21FFFFFF; }
     static int pill(boolean l) { return l ? 0xF2FFFFFF : 0xEB1A1B1F; }

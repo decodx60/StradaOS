@@ -26,7 +26,7 @@ final class Cobalto {
     static final String ID = "cobalto";
     static final int BLUE = 0xFF3D7BFF, ICE = 0xFF8FD3FF;
 
-    static int base(boolean light) { return light ? 0xFFE6ECF6 : 0xFF060B18; }
+    static int base(boolean light) { return light ? 0xFFE6ECF6 : 0xFF000000; }
     // tarjetas: vidrio azul con el borde de arriba un poco más claro (degradado vertical)
     static int glassTop(boolean light) { return light ? 0xD9FFFFFF : 0x6E2D4C88; }
     static int glassBottom(boolean light) { return light ? 0x99E4ECFA : 0x4A0F1E44; }

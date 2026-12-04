@@ -69,20 +69,25 @@ final class Prem {
             b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
         } catch (Throwable e) {
             b = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-            b.eraseColor(base(light));
+            b.eraseColor(light ? base(light) : 0xFF000000);
             return b;
         }
         Canvas c = new Canvas(b);
-        if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
-        else if (cards()) Cards.paint(c, bw, bh, light, accent);
-        else if (carb()) Carbono.paint(c, bw, bh, light, accent);
-        else if (faro()) Faro.paint(c, bw, bh, light, accent);
-        else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
-        else Aurora.paint(c, bw, bh, light, accent);
-        if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
-        else if (cards()) Aurora.grain(b, Cards.grain(light));
-        else if (carb()) Carbono.texture(b, light);
-        else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
+        if (!light) {
+            // Modo oscuro: fondo puro negro AMOLED (#000000), sin gradientes ni grano.
+            c.drawColor(0xFF000000);
+        } else {
+            if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
+            else if (cards()) Cards.paint(c, bw, bh, light, accent);
+            else if (carb()) Carbono.paint(c, bw, bh, light, accent);
+            else if (faro()) Faro.paint(c, bw, bh, light, accent);
+            else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
+            else Aurora.paint(c, bw, bh, light, accent);
+            if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
+            else if (cards()) Aurora.grain(b, Cards.grain(light));
+            else if (carb()) Carbono.texture(b, light);
+            else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
+        }
         cache = b;
         cacheKey = key;
         return b;
