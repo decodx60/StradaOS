@@ -1,0 +1,75 @@
+name: Build release APK
+
+# Builds the release variant (package com.stradaos.launcher, same as the original app)
+# so it installs as the main StradaOS — not a separate debug app.
+# Runs on every push to main and on demand from the Actions tab.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: assembleRelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Generate a test signing key so the APK can be installed.
+      # All builds from this repo use the same key, so updates install on top of each other.
+      # Note: this key is different from the original StradaOS key, so you must uninstall
+      # the original app before installing this build (Android won't let two APKs with the
+      # same package but different signatures coexist).
+      - name: Generate test signing key
+        run: |
+          keytool -genkeypair -v \
+            -alias stradaos \
+            -dname "CN=StradaOS Themes, O=StradaOS, C=US" \
+            -keystore "$RUNNER_TEMP/stradaos.jks" \
+            -storepass stradaos123 \
+            -keypass stradaos123 \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+          echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/stradaos.jks" >> "$GITHUB_ENV"
+          echo "STRADAOS_KEYSTORE_PASSWORD=stradaos123" >> "$GITHUB_ENV"
+          echo "STRADAOS_KEY_ALIAS=stradaos" >> "$GITHUB_ENV"
+          echo "STRADAOS_KEY_PASSWORD=stradaos123" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          STRADAOS_KEYSTORE_PASSWORD: ${{ env.STRADAOS_KEYSTORE_PASSWORD }}
+          STRADAOS_KEY_ALIAS: ${{ env.STRADAOS_KEY_ALIAS }}
+          STRADAOS_KEY_PASSWORD: ${{ env.STRADAOS_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: List the output
+        run: |
+          ls -lh app/build/outputs/apk/release/
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StradaOS-release-${{ github.sha }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
