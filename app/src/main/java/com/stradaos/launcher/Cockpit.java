@@ -36,7 +36,7 @@ final class Cockpit {
     static final String ID = "cockpit";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE7E9ED : 0xFF101116; }
+    static int base(boolean l) { return l ? 0xFFE7E9ED : 0xFF000000; }
     static int glass(boolean l) { return l ? 0xFFF5F6F8 : 0xFF1B1C22; }
     static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x16FFFFFF; }
     static int pill(boolean l) { return l ? 0xFFF5F6F8 : 0xFF1B1C22; }

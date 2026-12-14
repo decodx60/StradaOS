@@ -15,14 +15,10 @@ final class Prem {
 
     static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Cards.ID.equals(id) || Cockpit.ID.equals(id) || Mirage.ID.equals(id); }
 
-    /** Temas premium que se regalan a todos (lanzamiento de la 2.24). Los que vengan después se desbloquean con una donación (Fase 3). */
-    static boolean free(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id); }
-    /** Cuántos temas se desbloquean con donación. Con dos o más, la app ofrece sola el paquete de 8 USD por dos temas. */
-    static int paidCount() {
-        int n = 0;
-        for (String id : IDS) if (!free(id)) n++;
-        return n;
-    }
+    /** Todos los temas son gratis desde esta versión (no hay temas de pago ni desbloqueo con donación). */
+    static boolean free(String id) { return known(id); }
+    /** Cuántos temas se desbloquean con donación. Con todos libres, nunca llega a 2 y no se ofrece el paquete. */
+    static int paidCount() { return 0; }
     /** Solo para las pruebas en el emulador (gancho «paquete:1»): ver el paquete antes de que exista el segundo tema. */
     static boolean forceBundle;
     static boolean bundle() { return forceBundle || paidCount() >= 2; }
@@ -86,20 +82,25 @@ final class Prem {
             b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
         } catch (Throwable e) {
             b = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-            b.eraseColor(base(light));
+            b.eraseColor(light ? base(light) : 0xFF000000);
             return b;
         }
         Canvas c = new Canvas(b);
-        if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
-        else if (cards()) Cards.paint(c, bw, bh, light, accent);
-        else if (carb()) Carbono.paint(c, bw, bh, light, accent);
-        else if (faro()) Faro.paint(c, bw, bh, light, accent);
-        else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
-        else Aurora.paint(c, bw, bh, light, accent);
-        if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
-        else if (cards()) Aurora.grain(b, Cards.grain(light));
-        else if (carb()) Carbono.texture(b, light);
-        else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
+        if (!light) {
+            // Modo oscuro: fondo puro negro AMOLED (#000000), sin gradientes ni grano.
+            c.drawColor(0xFF000000);
+        } else {
+            if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
+            else if (cards()) Cards.paint(c, bw, bh, light, accent);
+            else if (carb()) Carbono.paint(c, bw, bh, light, accent);
+            else if (faro()) Faro.paint(c, bw, bh, light, accent);
+            else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
+            else Aurora.paint(c, bw, bh, light, accent);
+            if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
+            else if (cards()) Aurora.grain(b, Cards.grain(light));
+            else if (carb()) Carbono.texture(b, light);
+            else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
+        }
         cache = b;
         cacheKey = key;
         return b;

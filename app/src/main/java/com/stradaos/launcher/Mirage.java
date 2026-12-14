@@ -85,7 +85,7 @@ final class Mirage {
     }
 
     // ── colores ──
-    static int base(boolean l) { return l ? 0xFFE6E7EE : 0xFF15131F; }
+    static int base(boolean l) { return l ? 0xFFE6E7EE : 0xFF000000; }
     static int text(boolean l) { return l ? 0xFF15171C : 0xFFFFFFFF; }
     static int muted(boolean l) { return l ? 0xFF4A4E58 : 0xDBFFFFFF; }
     /** Sombra del texto sobre el vidrio (en claro no hace falta). */

@@ -25,7 +25,7 @@ final class Aurora {
     static final int VIOLET = 0xFF7C5CFF;
 
     // Colores propios del tema (el resto de StradaOS sigue con su paleta normal: Ajustes, ventanas, etc.)
-    static int base(boolean light) { return light ? 0xFFE6DFEE : 0xFF110E17; }
+    static int base(boolean light) { return light ? 0xFFE6DFEE : 0xFF000000; }
     static int glass(boolean light) { return light ? 0x8CFFFFFF : 0x1FFFFFFF; }
     static int glassEdge(boolean light) { return light ? 0xCCFFFFFF : 0x26FFFFFF; }
     // claro: píldora gris translúcida (deja ver el fondo) con íconos oscuros; oscuro: casi negra con íconos claros

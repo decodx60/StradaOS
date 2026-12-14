@@ -27,7 +27,7 @@ final class Cards {
     static final String ID = "cards";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE8EAED : 0xFF0D0E10; }
+    static int base(boolean l) { return l ? 0xFFE8EAED : 0xFF000000; }
     static int glass(boolean l) { return l ? 0xFFFFFFFF : 0xFF1A1B1E; }
     static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x12FFFFFF; }
     static int pill(boolean l) { return l ? 0xF7FFFFFF : 0xF01A1B1E; }

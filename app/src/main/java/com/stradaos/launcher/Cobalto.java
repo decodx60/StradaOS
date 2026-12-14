@@ -46,7 +46,7 @@ final class Cobalto {
     static int blue() { return tone(BLUE); }
     static int ice() { return tone(ICE); }
 
-    static int base(boolean light) { return tone(light ? 0xFFE6ECF6 : 0xFF060B18); }
+    static int base(boolean light) { return tone(light ? 0xFFE6ECF6 : 0xFF000000); }
     // tarjetas: vidrio azul con el borde de arriba un poco más claro (degradado vertical)
     static int glassTop(boolean light) { return light ? 0xD9FFFFFF : tone(0x6E2D4C88); }
     static int glassBottom(boolean light) { return tone(light ? 0x99E4ECFA : 0x4A0F1E44); }

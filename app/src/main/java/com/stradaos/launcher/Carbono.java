@@ -35,7 +35,7 @@ final class Carbono {
     static final String ID = "carbono";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF121316; }
+    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF000000; }
     static int glass(boolean l) { return l ? 0xF7FFFFFF : 0xEB1C1D21; }
     static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x21FFFFFF; }
     static int pill(boolean l) { return l ? 0xF2FFFFFF : 0xEB1A1B1F; }
@@ -135,7 +135,7 @@ final class Carbono {
      */
     static void paint(Canvas c, float w, float h, boolean light, int accent) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        c.drawColor(light ? 0xFF5F8DB8 : 0xFF050A14);
+        c.drawColor(light ? 0xFF5F8DB8 : 0xFF000000);
         if (light) {
             blobs(c, p, LIGHT_BLOBS, w, h);
             bands(c, p, LIGHT_BANDS, w, h);
